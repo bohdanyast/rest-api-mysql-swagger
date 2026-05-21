@@ -1,28 +1,25 @@
-const mysql = require('mysql2/promise');
+const { Pool } = require('pg');
 require('dotenv').config();
 
-const pool = mysql.createPool({
+const pool = new Pool({
   host:     process.env.DB_HOST,
-  port:     process.env.DB_PORT || 3306,
+  port:     process.env.DB_PORT || 5432,
   user:     process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  waitForConnections: true,
-  connectionLimit: 10,
+  ssl:      { rejectUnauthorized: false },
 });
 
 const initDB = async () => {
-  const conn = await pool.getConnection();
-  await conn.execute(`
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
-      id         INT AUTO_INCREMENT PRIMARY KEY,
+      id         SERIAL PRIMARY KEY,
       name       VARCHAR(100) NOT NULL,
       email      VARCHAR(150) NOT NULL UNIQUE,
       age        INT,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
-  conn.release();
   console.log('✅ Database connected & table ready');
 };
 
